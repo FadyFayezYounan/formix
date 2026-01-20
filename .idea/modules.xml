@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/examples/flutter_example/melos_flutter_example.iml" filepath="$PROJECT_DIR$/examples/flutter_example/melos_flutter_example.iml" />
+      <module fileurl="file://$PROJECT_DIR$/packages/formix_core/melos_formix_core.iml" filepath="$PROJECT_DIR$/packages/formix_core/melos_formix_core.iml" />
+      <module fileurl="file://$PROJECT_DIR$/packages/formix_flutter/melos_formix_flutter.iml" filepath="$PROJECT_DIR$/packages/formix_flutter/melos_formix_flutter.iml" />
+      <module fileurl="file://$PROJECT_DIR$/packages/formix_number/melos_formix_number.iml" filepath="$PROJECT_DIR$/packages/formix_number/melos_formix_number.iml" />
+      <module fileurl="file://$PROJECT_DIR$/packages/formix_string/melos_formix_string.iml" filepath="$PROJECT_DIR$/packages/formix_string/melos_formix_string.iml" />
+      <module fileurl="file://$PROJECT_DIR$/melos_formix.iml" filepath="$PROJECT_DIR$/melos_formix.iml" />
+    </modules>
+  </component>
+</project>

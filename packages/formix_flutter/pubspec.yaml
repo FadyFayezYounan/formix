@@ -1,0 +1,19 @@
+name: formix_flutter
+description: Flutter adapters for the Formix validation ecosystem. Seamless TextFormField.validator integration.
+version: 0.1.0
+repository: https://github.com/formix/formix/tree/main/packages/formix_flutter
+
+environment:
+  sdk: ^3.0.0
+  flutter: ">=3.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  formix_core:
+    path: ../formix_core
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  lints: ^4.0.0

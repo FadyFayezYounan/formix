@@ -1,0 +1,11 @@
+name: formix_core
+description: Generic, type-safe validation engine for Dart. The core package of the Formix ecosystem.
+version: 0.1.0
+repository: https://github.com/formix/formix/tree/main/packages/formix_core
+
+environment:
+  sdk: ^3.0.0
+
+dev_dependencies:
+  test: ^1.24.0
+  lints: ^4.0.0

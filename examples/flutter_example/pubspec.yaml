@@ -1,0 +1,22 @@
+name: flutter_example
+description: Example Flutter app demonstrating Formix validation.
+publish_to: none
+
+environment:
+  sdk: ^3.0.0
+  flutter: ">=3.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  formix_flutter:
+    path: ../../packages/formix_flutter
+  formix_string:
+    path: ../../packages/formix_string
+  formix_number:
+    path: ../../packages/formix_number
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  lints: ^4.0.0

@@ -1,0 +1,16 @@
+include: package:lints/recommended.yaml
+
+linter:
+  rules:
+    - prefer_const_constructors
+    - prefer_const_declarations
+    - prefer_final_locals
+    - avoid_dynamic_calls
+    - prefer_single_quotes
+    - sort_constructors_first
+    - unawaited_futures
+
+analyzer:
+  errors:
+    missing_return: error
+    dead_code: warning
