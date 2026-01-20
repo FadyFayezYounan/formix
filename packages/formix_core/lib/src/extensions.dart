@@ -1,4 +1,4 @@
-import 'formix.dart' as base;
+import 'formix.dart';
 import 'composite/all_of.dart';
 import 'composite/any_of.dart';
 import 'composite/chain.dart';
@@ -7,7 +7,7 @@ import 'composite/optional.dart';
 import 'composite/transform.dart';
 
 /// Extension methods for [Formix] that provide ergonomic composition.
-extension FormixExtensions<T, E> on base.Formix<T, E> {
+extension FormixExtensions<T, E> on Formix<T, E> {
   /// Chains this validator with [next], running [next] only if this passes.
   ///
   /// ```dart
@@ -15,7 +15,7 @@ extension FormixExtensions<T, E> on base.Formix<T, E> {
   ///   .andThen(emailFormatRule)
   ///   .andThen(uniqueEmailRule);
   /// ```
-  base.Formix<T, E> andThen(base.Formix<T, E> next) => AndThen(this, next);
+  Formix<T, E> andThen(Formix<T, E> next) => AndThen(this, next);
 
   /// Conditionally applies this validator based on [condition].
   ///
@@ -25,7 +25,7 @@ extension FormixExtensions<T, E> on base.Formix<T, E> {
   /// ```dart
   /// final validator = emailRule.when((value) => value.isNotEmpty);
   /// ```
-  base.Formix<T, E> when(bool Function(T value) condition) =>
+  Formix<T, E> when(bool Function(T value) condition) =>
       When(condition: condition, validator: this);
 
   /// Conditionally skips this validator based on [condition].
@@ -36,12 +36,12 @@ extension FormixExtensions<T, E> on base.Formix<T, E> {
   /// ```dart
   /// final validator = emailRule.whenNot((value) => value.isEmpty);
   /// ```
-  base.Formix<T, E> whenNot(bool Function(T value) condition) =>
+  Formix<T, E> whenNot(bool Function(T value) condition) =>
       WhenNot(condition: condition, validator: this);
 
   /// Makes this validator optional - skips validation when empty.
   ///
-  /// By default, uses [defaultIsEmpty] which checks for empty strings.
+  /// By default, uses [_defaultIsEmpty] which checks for empty strings.
   /// Provide custom [isEmpty] predicate for other types.
   ///
   /// ```dart
@@ -49,7 +49,7 @@ extension FormixExtensions<T, E> on base.Formix<T, E> {
   /// optionalEmail.validate(''); // Valid
   /// optionalEmail.validate('test@example.com'); // Runs validation
   /// ```
-  base.Formix<T, E> optional({bool Function(T value)? isEmpty}) =>
+  Formix<T, E> optional({bool Function(T value)? isEmpty}) =>
       Optional(validator: this, isEmpty: isEmpty ?? _defaultIsEmpty);
 
   /// Maps errors from type [E] to type [E2].
@@ -59,7 +59,7 @@ extension FormixExtensions<T, E> on base.Formix<T, E> {
   ///   (error) => error.toString(),
   /// );
   /// ```
-  base.Formix<T, E2> mapError<E2>(E2 Function(E error) mapper) =>
+  Formix<T, E2> mapError<E2>(E2 Function(E error) mapper) =>
       MapError(validator: this, mapper: mapper);
 
   /// Recovers from validation errors with a default value.
@@ -69,7 +69,7 @@ extension FormixExtensions<T, E> on base.Formix<T, E> {
   ///   onError: (errors) => 0,
   /// );
   /// ```
-  base.Formix<T, E> recover(T Function(List<E> errors) onError) =>
+  Formix<T, E> recover(T Function(List<E> errors) onError) =>
       Recover(validator: this, onError: onError);
 
   /// Applies side effects without affecting validation.
@@ -80,7 +80,7 @@ extension FormixExtensions<T, E> on base.Formix<T, E> {
   ///   onInvalid: (errors) => print('Errors: $errors'),
   /// );
   /// ```
-  base.Formix<T, E> tap({
+  Formix<T, E> tap({
     void Function(T value)? onValid,
     void Function(List<E> errors)? onInvalid,
   }) =>
@@ -108,7 +108,7 @@ abstract final class Validate {
   ///   emailRule,
   /// ]);
   /// ```
-  static base.Formix<T, E> all<T, E>(List<base.Formix<T, E>> validators) =>
+  static Formix<T, E> all<T, E>(List<Formix<T, E>> validators) =>
       AllOf(validators);
 
   /// Creates a validator that requires ALL rules to pass, collecting all errors.
@@ -121,8 +121,7 @@ abstract final class Validate {
   ///   emailRule,
   /// ]);
   /// ```
-  static base.Formix<T, E> allCollect<T, E>(
-          List<base.Formix<T, E>> validators) =>
+  static Formix<T, E> allCollect<T, E>(List<Formix<T, E>> validators) =>
       AllOfCollect(validators);
 
   /// Creates a validator that requires AT LEAST ONE rule to pass (OR logic).
@@ -133,8 +132,8 @@ abstract final class Validate {
   ///   phoneRule,
   /// ]);
   /// ```
-  static base.Formix<T, E> any<T, E>(
-    List<base.Formix<T, E>> validators, {
+  static Formix<T, E> any<T, E>(
+    List<Formix<T, E>> validators, {
     E? fallbackError,
   }) =>
       AnyOf(validators, fallbackError: fallbackError);
@@ -150,7 +149,7 @@ abstract final class Validate {
   ///   uniqueEmailRule,
   /// ]);
   /// ```
-  static base.Formix<T, E> chain<T, E>(List<base.Formix<T, E>> validators) =>
+  static Formix<T, E> chain<T, E>(List<Formix<T, E>> validators) =>
       Chain(validators);
 
   /// Creates a conditional validator.
@@ -165,10 +164,10 @@ abstract final class Validate {
   ///   orElse: emailRule,
   /// );
   /// ```
-  static base.Formix<T, E> when<T, E>({
+  static Formix<T, E> when<T, E>({
     required bool Function(T value) condition,
-    required base.Formix<T, E> then,
-    base.Formix<T, E>? orElse,
+    required Formix<T, E> then,
+    Formix<T, E>? orElse,
   }) =>
       WhenElse(
         condition: condition,
@@ -185,10 +184,10 @@ abstract final class Validate {
   ///   then: positiveRule,
   /// );
   /// ```
-  static base.Formix<TIn, E> transform<TIn, TOut, E>({
+  static Formix<TIn, E> transform<TIn, TOut, E>({
     required TOut? Function(TIn value) transform,
     required E onNull,
-    required base.Formix<TOut, E> then,
+    required Formix<TOut, E> then,
   }) =>
       Transform(transform: transform, onNull: onNull, then: then);
 }

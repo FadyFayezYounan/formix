@@ -1,5 +1,11 @@
 import 'package:formix_core/formix_core.dart';
 
+// Common regex patterns
+final _emailRegex = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
+final _digitsRegex = RegExp(r'^\d+$');
+final _alphaRegex = RegExp(r'^[a-zA-Z]+$');
+final _alphanumericRegex = RegExp(r'^[a-zA-Z0-9]+$');
+
 /// Factory class for creating string validation rules.
 ///
 /// All rules are generic over the error type [E], so you can use
@@ -79,9 +85,9 @@ abstract final class StringRules {
   /// StringRules.email(error: 'Invalid email format')
   /// ```
   static Rule<String, E> email<E>({required E error}) => PredicateRule(
-    predicate: (value) => _emailRegex.hasMatch(value),
-    error: error,
-  );
+        predicate: (value) => _emailRegex.hasMatch(value),
+        error: error,
+      );
 
   /// Validates that the string matches the given [pattern].
   ///
@@ -145,10 +151,11 @@ abstract final class StringRules {
   static Rule<String, E> equalsIgnoreCase<E>(
     String expected, {
     required E error,
-  }) => PredicateRule(
-    predicate: (value) => value.toLowerCase() == expected.toLowerCase(),
-    error: error,
-  );
+  }) =>
+      PredicateRule(
+        predicate: (value) => value.toLowerCase() == expected.toLowerCase(),
+        error: error,
+      );
 
   /// Validates that the string is a valid URL.
   ///
@@ -156,16 +163,16 @@ abstract final class StringRules {
   /// StringRules.url(error: 'Invalid URL')
   /// ```
   static Rule<String, E> url<E>({required E error}) => PredicateRule(
-    predicate: (value) {
-      try {
-        final uri = Uri.parse(value);
-        return uri.hasScheme && uri.hasAuthority;
-      } catch (_) {
-        return false;
-      }
-    },
-    error: error,
-  );
+        predicate: (value) {
+          try {
+            final uri = Uri.parse(value);
+            return uri.hasScheme && uri.hasAuthority;
+          } catch (_) {
+            return false;
+          }
+        },
+        error: error,
+      );
 
   /// Validates that the string contains only digits.
   ///
@@ -173,9 +180,9 @@ abstract final class StringRules {
   /// StringRules.digits(error: 'Must contain only digits')
   /// ```
   static Rule<String, E> digits<E>({required E error}) => PredicateRule(
-    predicate: (value) => _digitsRegex.hasMatch(value),
-    error: error,
-  );
+        predicate: (value) => _digitsRegex.hasMatch(value),
+        error: error,
+      );
 
   /// Validates that the string contains only letters.
   ///
@@ -183,9 +190,9 @@ abstract final class StringRules {
   /// StringRules.alpha(error: 'Must contain only letters')
   /// ```
   static Rule<String, E> alpha<E>({required E error}) => PredicateRule(
-    predicate: (value) => _alphaRegex.hasMatch(value),
-    error: error,
-  );
+        predicate: (value) => _alphaRegex.hasMatch(value),
+        error: error,
+      );
 
   /// Validates that the string contains only letters and digits.
   ///
@@ -193,9 +200,9 @@ abstract final class StringRules {
   /// StringRules.alphanumeric(error: 'Must be alphanumeric')
   /// ```
   static Rule<String, E> alphanumeric<E>({required E error}) => PredicateRule(
-    predicate: (value) => _alphanumericRegex.hasMatch(value),
-    error: error,
-  );
+        predicate: (value) => _alphanumericRegex.hasMatch(value),
+        error: error,
+      );
 
   /// Validates that the string contains at least one uppercase letter.
   ///
@@ -203,9 +210,9 @@ abstract final class StringRules {
   /// StringRules.hasUppercase(error: 'Must contain uppercase letter')
   /// ```
   static Rule<String, E> hasUppercase<E>({required E error}) => PredicateRule(
-    predicate: (value) => value.contains(RegExp(r'[A-Z]')),
-    error: error,
-  );
+        predicate: (value) => value.contains(RegExp(r'[A-Z]')),
+        error: error,
+      );
 
   /// Validates that the string contains at least one lowercase letter.
   ///
@@ -213,9 +220,9 @@ abstract final class StringRules {
   /// StringRules.hasLowercase(error: 'Must contain lowercase letter')
   /// ```
   static Rule<String, E> hasLowercase<E>({required E error}) => PredicateRule(
-    predicate: (value) => value.contains(RegExp(r'[a-z]')),
-    error: error,
-  );
+        predicate: (value) => value.contains(RegExp(r'[a-z]')),
+        error: error,
+      );
 
   /// Validates that the string contains at least one digit.
   ///
@@ -223,9 +230,9 @@ abstract final class StringRules {
   /// StringRules.hasDigit(error: 'Must contain a digit')
   /// ```
   static Rule<String, E> hasDigit<E>({required E error}) => PredicateRule(
-    predicate: (value) => value.contains(RegExp(r'\d')),
-    error: error,
-  );
+        predicate: (value) => value.contains(RegExp(r'\d')),
+        error: error,
+      );
 
   /// Validates that the string contains at least one special character.
   ///
@@ -233,13 +240,7 @@ abstract final class StringRules {
   /// StringRules.hasSpecialChar(error: 'Must contain special character')
   /// ```
   static Rule<String, E> hasSpecialChar<E>({required E error}) => PredicateRule(
-    predicate: (value) => value.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]')),
-    error: error,
-  );
+        predicate: (value) => value.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]')),
+        error: error,
+      );
 }
-
-// Common regex patterns
-final _emailRegex = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
-final _digitsRegex = RegExp(r'^\d+$');
-final _alphaRegex = RegExp(r'^[a-zA-Z]+$');
-final _alphanumericRegex = RegExp(r'^[a-zA-Z0-9]+$');
