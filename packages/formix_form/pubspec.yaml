@@ -1,0 +1,19 @@
+name: formix_form
+description: Form-level validation for the Formix ecosystem, including cross-field rules and field path errors.
+version: 0.1.0
+repository: https://github.com/formix/formix/tree/main/packages/formix_form
+
+environment:
+  sdk: ^3.0.0
+
+dependencies:
+  formix_core:
+    path: ../formix_core
+  formix_async:
+    path: ../formix_async
+
+dev_dependencies:
+  formix_string:
+    path: ../formix_string
+  test: ^1.24.0
+  lints: ^4.0.0

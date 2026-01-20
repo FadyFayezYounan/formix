@@ -1,0 +1,15 @@
+name: formix_async
+description: Async validation support for the Formix ecosystem, including cancellation, debounce, throttle, and dedupe.
+version: 0.1.0
+repository: https://github.com/formix/formix/tree/main/packages/formix_async
+
+environment:
+  sdk: ^3.0.0
+
+dependencies:
+  formix_core:
+    path: ../formix_core
+
+dev_dependencies:
+  test: ^1.24.0
+  lints: ^4.0.0
