@@ -16,3 +16,4 @@ library formix_string;
 
 export 'package:formix_core/formix_core.dart';
 export 'src/string_rules.dart';
+export 'src/async_string_rules.dart';

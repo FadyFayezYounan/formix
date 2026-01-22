@@ -86,6 +86,26 @@ void main() {
     });
   });
 
+  group('StringRules.emailStrict', () {
+    final rule = StringRules.emailStrict(error: 'Invalid email');
+
+    test('passes for valid RFC 5322 emails', () {
+      expect(rule.validate('simple@example.com').isValid, isTrue);
+      expect(rule.validate('very.common@example.com').isValid, isTrue);
+      expect(
+          rule.validate('disposable.style.email@example.com').isValid, isTrue);
+      expect(rule.validate('user+tag@example.org').isValid, isTrue);
+      expect(rule.validate('x@example.com').isValid, isTrue);
+    });
+
+    test('fails for invalid emails', () {
+      expect(rule.validate('invalid').isInvalid, isTrue);
+      expect(rule.validate('@example.com').isInvalid, isTrue);
+      expect(rule.validate('test@').isInvalid, isTrue);
+      expect(rule.validate('test@.com').isInvalid, isTrue);
+    });
+  });
+
   group('StringRules.matches', () {
     final rule = StringRules.matches(
       RegExp(r'^[a-z]+$'),
@@ -179,6 +199,52 @@ void main() {
     });
   });
 
+  group('StringRules.urlWithScheme', () {
+    test('passes for allowed schemes (default http/https)', () {
+      final rule = StringRules.urlWithScheme(error: 'Invalid URL');
+      expect(rule.validate('https://example.com').isValid, isTrue);
+      expect(rule.validate('http://example.com').isValid, isTrue);
+    });
+
+    test('fails for disallowed schemes', () {
+      final rule = StringRules.urlWithScheme(error: 'Invalid URL');
+      expect(rule.validate('ftp://example.com').isInvalid, isTrue);
+      expect(rule.validate('file:///path/to/file').isInvalid, isTrue);
+    });
+
+    test('allows custom schemes', () {
+      final rule = StringRules.urlWithScheme(
+        error: 'Invalid URL',
+        allowedSchemes: ['http', 'https', 'ftp'],
+      );
+      expect(rule.validate('ftp://example.com').isValid, isTrue);
+    });
+
+    test('is case-insensitive for schemes', () {
+      final rule = StringRules.urlWithScheme(error: 'Invalid URL');
+      expect(rule.validate('HTTP://example.com').isValid, isTrue);
+      expect(rule.validate('HTTPS://example.com').isValid, isTrue);
+    });
+  });
+
+  group('StringRules.urlRelative', () {
+    final rule = StringRules.urlRelative(error: 'Invalid URL');
+
+    test('passes for relative URLs', () {
+      expect(rule.validate('/path/to/resource').isValid, isTrue);
+      expect(rule.validate('../parent/resource').isValid, isTrue);
+      expect(rule.validate('resource.html').isValid, isTrue);
+    });
+
+    test('passes for absolute URLs', () {
+      expect(rule.validate('https://example.com').isValid, isTrue);
+    });
+
+    test('fails for completely invalid URLs', () {
+      expect(rule.validate('').isInvalid, isTrue);
+    });
+  });
+
   group('StringRules.digits', () {
     final rule = StringRules.digits(error: 'Only digits');
 
@@ -217,6 +283,28 @@ void main() {
     });
   });
 
+  group('StringRules.hasSpecialCharCustom', () {
+    test('validates with custom pattern', () {
+      final rule = StringRules.hasSpecialCharCustom(
+        pattern: r'[!@#$]',
+        error: r'Must contain !, @, # or $',
+      );
+
+      expect(rule.validate('hello!').isValid, isTrue);
+      expect(rule.validate('test@example').isValid, isTrue);
+      expect(rule.validate('hello%').isInvalid, isTrue);
+    });
+
+    test('allows different custom patterns', () {
+      final rule = StringRules.hasSpecialCharCustom(
+        pattern: r'[€£¥]',
+        error: 'Must contain currency symbol',
+      );
+
+      expect(rule.validate('price€99').isValid, isTrue);
+      expect(rule.validate(r'price$99').isInvalid, isTrue);
+    });
+  });
   group('StringRules.hasUppercase', () {
     final rule = StringRules.hasUppercase(error: 'Need uppercase');
 

@@ -45,30 +45,6 @@ class Transform<TIn, TOut, E> extends Formix<TIn, E> {
   }
 }
 
-/// Maps a validator's output value.
-///
-/// ```dart
-/// final validator = MapValue<String, String, String>(
-///   validator: trimRule,
-///   mapper: (value) => value.toLowerCase(),
-/// );
-/// ```
-class MapValue<TIn, TOut, E> extends Formix<TIn, E> {
-  /// Creates a [MapValue] validator.
-  const MapValue({required this.validator, required this.mapper});
-
-  /// The underlying validator.
-  final Formix<TIn, E> validator;
-
-  /// The function to map the valid value.
-  final TOut Function(TIn value) mapper;
-
-  @override
-  ValidationResult<TIn, E> validate(TIn value) {
-    return validator.validate(value);
-  }
-}
-
 /// Maps a validator's error type.
 ///
 /// ```dart

@@ -33,6 +33,7 @@ class AnyOf<T, E> extends Formix<T, E> {
     }
 
     E? lastError;
+    final fallback = fallbackError; // Copy to local variable for promotion
 
     for (final validator in validators) {
       final result = validator.validate(value);
@@ -42,7 +43,18 @@ class AnyOf<T, E> extends Formix<T, E> {
       lastError = result.errorOrNull;
     }
 
-    return Invalid(fallbackError ?? lastError as E);
+    // Ensure we have an error to return
+    if (fallback != null) {
+      return Invalid(fallback);
+    }
+    if (lastError != null) {
+      return Invalid(lastError);
+    }
+    // This should never happen if validators is non-empty, but handle it safely
+    throw StateError(
+      'AnyOf: All validators failed but no error was available. '
+      'This indicates a validator returned an invalid result.',
+    );
   }
 }
 

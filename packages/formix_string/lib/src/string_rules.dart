@@ -1,10 +1,22 @@
 import 'package:formix_core/formix_core.dart';
 
 // Common regex patterns
+// Simplified email pattern - suitable for most use cases
 final _emailRegex = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
+
+// RFC 5322 compliant email pattern (more strict)
+// Source: https://emailregex.com/
+final _emailStrictRegex = RegExp(
+  r"^[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$",
+);
+
 final _digitsRegex = RegExp(r'^\d+$');
 final _alphaRegex = RegExp(r'^[a-zA-Z]+$');
 final _alphanumericRegex = RegExp(r'^[a-zA-Z0-9]+$');
+
+// Extended special characters pattern - includes most common special chars
+final _specialCharRegex =
+    RegExp(r'''[!@#$%^&*()\-_=+\[\]{};':"\\|,.<>\/?`~]''');
 
 /// Factory class for creating string validation rules.
 ///
@@ -79,13 +91,27 @@ abstract final class StringRules {
 
   /// Validates that the string is a valid email format.
   ///
-  /// Uses a standard email regex pattern.
+  /// Uses a simplified email pattern suitable for most use cases.
+  /// For RFC 5322 strict compliance, use [emailStrict].
   ///
   /// ```dart
   /// StringRules.email(error: 'Invalid email format')
   /// ```
   static Rule<String, E> email<E>({required E error}) => PredicateRule(
         predicate: (value) => _emailRegex.hasMatch(value),
+        error: error,
+      );
+
+  /// Validates that the string is a valid email format (strict RFC 5322).
+  ///
+  /// Uses a more comprehensive regex pattern that adheres to RFC 5322.
+  /// This is stricter than [email] and handles edge cases better.
+  ///
+  /// ```dart
+  /// StringRules.emailStrict(error: 'Invalid email format')
+  /// ```
+  static Rule<String, E> emailStrict<E>({required E error}) => PredicateRule(
+        predicate: (value) => _emailStrictRegex.hasMatch(value),
         error: error,
       );
 
@@ -159,6 +185,8 @@ abstract final class StringRules {
 
   /// Validates that the string is a valid URL.
   ///
+  /// Requires both scheme (http/https) and authority (domain).
+  ///
   /// ```dart
   /// StringRules.url(error: 'Invalid URL')
   /// ```
@@ -167,6 +195,54 @@ abstract final class StringRules {
           try {
             final uri = Uri.parse(value);
             return uri.hasScheme && uri.hasAuthority;
+          } catch (_) {
+            return false;
+          }
+        },
+        error: error,
+      );
+
+  /// Validates that the string is a valid URL with specified schemes.
+  ///
+  /// By default, only allows http and https schemes.
+  ///
+  /// ```dart
+  /// StringRules.urlWithScheme(
+  ///   error: 'Invalid URL',
+  ///   allowedSchemes: ['http', 'https', 'ftp'],
+  /// )
+  /// ```
+  static Rule<String, E> urlWithScheme<E>({
+    required E error,
+    List<String> allowedSchemes = const ['http', 'https'],
+  }) =>
+      PredicateRule(
+        predicate: (value) {
+          try {
+            final uri = Uri.parse(value);
+            return uri.hasScheme &&
+                uri.hasAuthority &&
+                allowedSchemes.contains(uri.scheme.toLowerCase());
+          } catch (_) {
+            return false;
+          }
+        },
+        error: error,
+      );
+
+  /// Validates that the string is a valid relative URL.
+  ///
+  /// Allows URLs without scheme, useful for internal links.
+  ///
+  /// ```dart
+  /// StringRules.urlRelative(error: 'Invalid relative URL')
+  /// ```
+  static Rule<String, E> urlRelative<E>({required E error}) => PredicateRule(
+        predicate: (value) {
+          try {
+            final uri = Uri.parse(value);
+            // Valid if it can be parsed (allows relative paths)
+            return uri.path.isNotEmpty || uri.hasAuthority;
           } catch (_) {
             return false;
           }
@@ -236,11 +312,35 @@ abstract final class StringRules {
 
   /// Validates that the string contains at least one special character.
   ///
+  /// Uses an extended set of special characters including:
+  /// ! @ # $ % ^ & * ( ) - _ = + [ ] { } ; ' : " \\ | , . < > / ? ` ~
+  ///
+  /// For custom special characters, use [hasSpecialCharCustom].
+  ///
   /// ```dart
   /// StringRules.hasSpecialChar(error: 'Must contain special character')
   /// ```
   static Rule<String, E> hasSpecialChar<E>({required E error}) => PredicateRule(
-        predicate: (value) => value.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]')),
+        predicate: (value) => _specialCharRegex.hasMatch(value),
+        error: error,
+      );
+
+  /// Validates that the string contains at least one character matching [pattern].
+  ///
+  /// Allows custom definition of what constitutes a special character.
+  ///
+  /// ```dart
+  /// StringRules.hasSpecialCharCustom(
+  ///   pattern: r'[!@#$]',
+  ///   error: 'Must contain !, @, # or $',
+  /// )
+  /// ```
+  static Rule<String, E> hasSpecialCharCustom<E>({
+    required String pattern,
+    required E error,
+  }) =>
+      PredicateRule(
+        predicate: (value) => value.contains(RegExp(pattern)),
         error: error,
       );
 }

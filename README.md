@@ -93,11 +93,50 @@ final emailValidator = Validate.all<String, String>([
 ]);
 
 TextFormField(
+  validator: emailValidator.toFieldValidator(),
+)
+```
+
+### Async Validation (NEW in v0.3.0)
+
+```dart
+import 'package:formix_core/formix_core.dart';
+import 'package:formix_string/formix_string.dart';
+
+// Username validation with async uniqueness check
+final usernameValidator = StringRules.minLength(3, 'Too short')
+  .toAsync()  // Convert sync to async
+  .andThen(AsyncStringRules.unique(
+    checkUnique: (username) async {
+      final response = await api.checkUsername(username);
+      return response.available;
+    },
+    error: 'Username already taken',
+  ))
+  .debounce(Duration(milliseconds: 300))  // Debounce for better UX
+  .withTimeout(Duration(seconds: 5), timeoutError: 'Timeout');
+
+final result = await usernameValidator.validate('john');
+```
+
+## Documentation
+  StringRules.required(error: 'Required'),
+  StringRules.email(error: 'Invalid email'),
+]);
+
+TextFormField(
   validator: emailValidator.toFieldValidator(
     nullPolicy: NullPolicy.invalid(error: 'Email is required'),
   ),
 );
 ```
+
+## Documentation
+
+- [Architecture Guide](docs/ARCHITECTURE.md) - In-depth architecture, design decisions, and patterns
+- [Phase 1 Summary](docs/PHASE1_SUMMARY.md) - Foundation & critical fixes (v0.2.0)
+- [Phase 2 Summary](docs/PHASE2_SUMMARY.md) - Async validation support (v0.3.0)
+- [API Reference](https://pub.dev/documentation/formix_core/latest/) - Complete API documentation
 
 ## Development
 

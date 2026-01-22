@@ -38,3 +38,14 @@ export 'src/composite/conditional.dart';
 export 'src/composite/optional.dart';
 export 'src/composite/transform.dart';
 export 'src/extensions.dart';
+
+// Async validation support
+export 'src/async/async_formix.dart';
+export 'src/async/async_rule.dart';
+export 'src/async/async_all_of.dart';
+export 'src/async/async_any_of.dart';
+export 'src/async/async_chain.dart';
+export 'src/async/async_extensions.dart';
+
+// Form-level validation support
+export 'src/form/cross_field_validator.dart';

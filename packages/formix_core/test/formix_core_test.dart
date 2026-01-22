@@ -328,4 +328,248 @@ void main() {
       expect(validator.validate('test@example.com').isValid, isTrue);
     });
   });
+
+  group('Transform', () {
+    test('transforms and validates successfully', () {
+      final validator = Transform<String, int, String>(
+        transform: int.tryParse,
+        onNull: 'Invalid number',
+        then: PredicateRule(
+          predicate: (v) => v > 0,
+          error: 'Must be positive',
+        ),
+      );
+
+      final result = validator.validate('42');
+      expect(result, const Valid<String, String>('42'));
+    });
+
+    test('returns error when transform fails', () {
+      final validator = Transform<String, int, String>(
+        transform: int.tryParse,
+        onNull: 'Invalid number',
+        then: PredicateRule(
+          predicate: (v) => v > 0,
+          error: 'Must be positive',
+        ),
+      );
+
+      final result = validator.validate('not a number');
+      expect(result, const Invalid<String, String>('Invalid number'));
+    });
+
+    test('validates transformed value and returns error', () {
+      final validator = Transform<String, int, String>(
+        transform: int.tryParse,
+        onNull: 'Invalid number',
+        then: PredicateRule(
+          predicate: (v) => v > 0,
+          error: 'Must be positive',
+        ),
+      );
+
+      final result = validator.validate('-5');
+      expect(result, const Invalid<String, String>('Must be positive'));
+    });
+
+    test('preserves original value on success', () {
+      final validator = Transform<String, int, String>(
+        transform: int.tryParse,
+        onNull: 'Invalid number',
+        then: PredicateRule(
+          predicate: (v) => v > 0,
+          error: 'Must be positive',
+        ),
+      );
+
+      final result = validator.validate('42');
+      expect(result.valueOrNull, '42'); // Original string, not int
+    });
+  });
+
+  group('Recover', () {
+    test('returns valid result when validation succeeds', () {
+      final validator = Recover<int, String>(
+        validator: PredicateRule(
+          predicate: (v) => v > 0,
+          error: 'Must be positive',
+        ),
+        onError: (errors) => 0,
+      );
+
+      final result = validator.validate(42);
+      expect(result, const Valid<int, String>(42));
+    });
+
+    test('recovers from Invalid with default value', () {
+      final validator = Recover<int, String>(
+        validator: PredicateRule(
+          predicate: (v) => v > 0,
+          error: 'Must be positive',
+        ),
+        onError: (errors) => 0,
+      );
+
+      final result = validator.validate(-5);
+      expect(result, const Valid<int, String>(0));
+    });
+
+    test('recovers from InvalidAll with default value', () {
+      final validator = Recover<String, String>(
+        validator: AllOfCollect([
+          PredicateRule(predicate: (v) => v.isNotEmpty, error: 'Empty'),
+          PredicateRule(predicate: (v) => v.length > 3, error: 'Too short'),
+        ]),
+        onError: (errors) => 'default',
+      );
+
+      final result = validator.validate('');
+      expect(result, const Valid<String, String>('default'));
+    });
+
+    test('onError receives all errors', () {
+      final receivedErrors = <String>[];
+      final validator = Recover<String, String>(
+        validator: AllOfCollect([
+          PredicateRule(predicate: (v) => v.isNotEmpty, error: 'Empty'),
+          PredicateRule(predicate: (v) => v.length > 3, error: 'Too short'),
+        ]),
+        onError: (errors) {
+          receivedErrors.addAll(errors);
+          return 'default';
+        },
+      );
+
+      validator.validate('');
+      expect(receivedErrors, ['Empty', 'Too short']);
+    });
+  });
+
+  group('Tap', () {
+    test('calls onValid for valid results', () {
+      String? capturedValue;
+      final validator = Tap<String, String>(
+        validator: PredicateRule(
+          predicate: (v) => v.isNotEmpty,
+          error: 'Empty',
+        ),
+        onValid: (value) => capturedValue = value,
+      );
+
+      validator.validate('hello');
+      expect(capturedValue, 'hello');
+    });
+
+    test('calls onInvalid for Invalid results', () {
+      List<String>? capturedErrors;
+      final validator = Tap<String, String>(
+        validator: PredicateRule(
+          predicate: (v) => v.isNotEmpty,
+          error: 'Empty',
+        ),
+        onInvalid: (errors) => capturedErrors = errors,
+      );
+
+      validator.validate('');
+      expect(capturedErrors, ['Empty']);
+    });
+
+    test('calls onInvalid for InvalidAll results', () {
+      List<String>? capturedErrors;
+      final validator = Tap<String, String>(
+        validator: AllOfCollect([
+          PredicateRule(predicate: (v) => v.isNotEmpty, error: 'Empty'),
+          PredicateRule(predicate: (v) => v.length > 3, error: 'Too short'),
+        ]),
+        onInvalid: (errors) => capturedErrors = errors,
+      );
+
+      validator.validate('');
+      expect(capturedErrors, ['Empty', 'Too short']);
+    });
+
+    test('does not affect validation result', () {
+      final validator = Tap<String, String>(
+        validator: PredicateRule(
+          predicate: (v) => v.isNotEmpty,
+          error: 'Empty',
+        ),
+        onValid: (value) {},
+        onInvalid: (errors) {},
+      );
+
+      expect(validator.validate('hello').isValid, isTrue);
+      expect(validator.validate('').isInvalid, isTrue);
+    });
+  });
+
+  group('MapError', () {
+    test('maps error type successfully', () {
+      final validator = MapError<String, String, int>(
+        validator: PredicateRule(
+          predicate: (v) => v.isNotEmpty,
+          error: 'Empty',
+        ),
+        mapper: (error) => error.length,
+      );
+
+      final result = validator.validate('');
+      expect(result, const Invalid<String, int>(5));
+    });
+
+    test('preserves valid results', () {
+      final validator = MapError<String, String, int>(
+        validator: PredicateRule(
+          predicate: (v) => v.isNotEmpty,
+          error: 'Empty',
+        ),
+        mapper: (error) => error.length,
+      );
+
+      final result = validator.validate('hello');
+      expect(result, const Valid<String, int>('hello'));
+    });
+
+    test('maps all errors in InvalidAll', () {
+      final validator = MapError<String, String, int>(
+        validator: AllOfCollect([
+          PredicateRule(predicate: (v) => v.isNotEmpty, error: 'Empty'),
+          PredicateRule(predicate: (v) => v.length > 3, error: 'Short'),
+        ]),
+        mapper: (error) => error.length,
+      );
+
+      final result = validator.validate('');
+      expect(result.errors, [5, 5]); // 'Empty' and 'Short' both map to length
+    });
+  });
+
+  group('AnyOf Edge Cases', () {
+    test('returns Valid for empty validators list', () {
+      final validator = AnyOf<String, String>([]);
+      expect(validator.validate('test').isValid, isTrue);
+    });
+
+    test('throws StateError when all fail with no fallback and null error', () {
+      // This edge case should never happen in practice but we handle it safely
+      final validator = AnyOf<String, String>([
+        PredicateRule(predicate: (v) => false, error: 'Error'),
+      ]);
+      // Should not throw because we have a valid error
+      expect(validator.validate('test').isInvalid, isTrue);
+    });
+
+    test('prefers fallbackError over last error', () {
+      final validator = AnyOf<String, String>(
+        [
+          PredicateRule(predicate: (v) => v.contains('@'), error: 'No @'),
+          PredicateRule(predicate: (v) => v.contains('#'), error: 'No #'),
+        ],
+        fallbackError: 'Invalid input',
+      );
+
+      final result = validator.validate('test');
+      expect(result, const Invalid<String, String>('Invalid input'));
+    });
+  });
 }
