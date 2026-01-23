@@ -5,6 +5,9 @@ import 'composite/chain.dart';
 import 'composite/conditional.dart';
 import 'composite/optional.dart';
 import 'composite/transform.dart';
+import 'caching/cached.dart';
+import 'caching/lru_cached.dart';
+import 'caching/lazy.dart';
 
 /// Extension methods for [Formix] that provide ergonomic composition.
 extension FormixExtensions<T, E> on Formix<T, E> {
@@ -85,6 +88,43 @@ extension FormixExtensions<T, E> on Formix<T, E> {
     void Function(List<E> errors)? onInvalid,
   }) =>
       Tap(validator: this, onValid: onValid, onInvalid: onInvalid);
+
+  /// Wraps this validator with single-value caching.
+  ///
+  /// Returns the cached result if the input value hasn't changed,
+  /// avoiding redundant validation computations.
+  ///
+  /// ```dart
+  /// final validator = emailRule.cached();
+  ///
+  /// validator.validate('test@example.com'); // Computed
+  /// validator.validate('test@example.com'); // Cached!
+  /// validator.validate('other@example.com'); // Computed
+  /// ```
+  ///
+  /// The returned [CachedFormix] provides additional methods:
+  /// - [CachedFormix.invalidate] - Clear the cache
+  /// - [CachedFormix.hasCachedResult] - Check if cached
+  /// - [CachedFormix.cachedResult] - Access cached result
+  CachedFormix<T, E> cached() => CachedFormix(this);
+
+  /// Wraps this validator with LRU (Least Recently Used) caching.
+  ///
+  /// Caches results for multiple different values. When the cache
+  /// reaches capacity, the least recently used entry is evicted.
+  ///
+  /// ```dart
+  /// final validator = searchRule.lruCached(maxSize: 20);
+  ///
+  /// validator.validate('query1'); // Computed, cached
+  /// validator.validate('query2'); // Computed, cached
+  /// validator.validate('query1'); // Cache hit!
+  /// ```
+  ///
+  /// [maxSize] determines the maximum number of cached results.
+  /// Defaults to 10.
+  LruCachedFormix<T, E> lruCached({int maxSize = 10}) =>
+      LruCachedFormix(this, maxSize: maxSize);
 }
 
 /// Static factory class for creating validators.
@@ -190,6 +230,61 @@ abstract final class Validate {
     required Formix<TOut, E> then,
   }) =>
       Transform(transform: transform, onNull: onNull, then: then);
+
+  /// Creates a lazily-instantiated validator.
+  ///
+  /// The validator is only created when [validate] is called for the first time.
+  /// Subsequent calls reuse the same instance.
+  ///
+  /// ```dart
+  /// final validator = Validate.lazy(() => Validate.all([
+  ///   StringRules.required(error: 'Required'),
+  ///   _buildExpensiveValidator(), // Only created on first validate()
+  /// ]));
+  /// ```
+  ///
+  /// This is useful for:
+  /// - Validators with expensive setup/initialization
+  /// - Conditional validators that may never be used
+  /// - Breaking circular dependencies between validators
+  static Formix<T, E> lazy<T, E>(Formix<T, E> Function() factory) =>
+      LazyFormix(factory);
+
+  /// Creates a validator that requires ALL rules to pass, collecting up to
+  /// [maxErrors] errors.
+  ///
+  /// Similar to [allCollect], but stops collecting errors once the limit
+  /// is reached. This improves performance when you only need to show a
+  /// limited number of errors.
+  ///
+  /// ```dart
+  /// final validator = Validate.allCollectLimited<String, String>(
+  ///   [rule1, rule2, rule3, rule4, rule5],
+  ///   maxErrors: 3, // Stop after 3 errors
+  /// );
+  /// ```
+  static Formix<T, E> allCollectLimited<T, E>(
+    List<Formix<T, E>> validators, {
+    int maxErrors = 5,
+  }) =>
+      AllOfCollectLimited(validators, maxErrors: maxErrors);
+
+  /// Creates a conditional lazy validator.
+  ///
+  /// The validator is only created and used when [condition] returns `true`.
+  /// If the condition is not met, validation passes automatically.
+  ///
+  /// ```dart
+  /// final validator = Validate.lazyWhen<String, String>(
+  ///   condition: (value) => value.isNotEmpty,
+  ///   factory: () => emailValidator,
+  /// );
+  /// ```
+  static Formix<T, E> lazyWhen<T, E>({
+    required bool Function(T value) condition,
+    required Formix<T, E> Function() factory,
+  }) =>
+      ConditionalLazyFormix(condition: condition, factory: factory);
 }
 
 // Default empty check for common types

@@ -38,3 +38,4 @@ export 'src/composite/conditional.dart';
 export 'src/composite/optional.dart';
 export 'src/composite/transform.dart';
 export 'src/extensions.dart';
+export 'src/caching/caching.dart';

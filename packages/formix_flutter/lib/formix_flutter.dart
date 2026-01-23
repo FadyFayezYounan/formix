@@ -22,3 +22,4 @@ library formix_flutter;
 export 'package:formix_core/formix_core.dart';
 export 'src/field_validator.dart';
 export 'src/null_policy.dart';
+export 'src/debounced_validator.dart';

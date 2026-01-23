@@ -15,6 +15,12 @@
 sealed class ValidationResult<T, E> {
   const ValidationResult();
 
+  const factory ValidationResult.valid(T value) = Valid<T, E>;
+
+  const factory ValidationResult.invalid(E error) = Invalid<T, E>;
+
+  const factory ValidationResult.invalidAll(List<E> errors) = InvalidAll<T, E>;
+
   /// Returns `true` if this result represents a valid value.
   bool get isValid;
 
