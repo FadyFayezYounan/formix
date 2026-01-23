@@ -1,0 +1,8 @@
+# IDE files
+*.iml
+.idea/
+.vscode/
+
+# Melos files
+melos_*.iml
+pubspec_overrides.yaml
