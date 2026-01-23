@@ -1,4 +1,0 @@
-# melos_managed_dependency_overrides: formix_core
-dependency_overrides:
-  formix_core:
-    path: ../formix_core

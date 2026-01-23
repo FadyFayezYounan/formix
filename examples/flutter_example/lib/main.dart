@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:formix_flutter/formix_flutter.dart';
 import 'package:formix_validators/formix_validators.dart';
-import 'package:formix_form/formix_form.dart';
 
 void main() {
   runApp(const FormixExampleApp());
@@ -23,122 +22,172 @@ class FormixExampleApp extends StatelessWidget {
           filled: true,
         ),
       ),
-      home: const RegistrationPage(),
+      home: const ExampleSelectionPage(),
     );
   }
 }
 
 // ============================================================================
-// Error Types (i18n-ready pattern)
+// Example Selection Page
 // ============================================================================
 
-/// Sealed class for form errors - demonstrates rich error types.
-sealed class FormError {
-  const FormError();
+class ExampleSelectionPage extends StatelessWidget {
+  const ExampleSelectionPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Formix Examples'),
+        centerTitle: true,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          _ExampleCard(
+            title: 'Simple Login Form',
+            description: 'Basic form with email and password validation',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SimpleLoginPage()),
+            ),
+          ),
+          const SizedBox(height: 12),
+          _ExampleCard(
+            title: 'Registration Form',
+            description: 'Complete registration with password confirmation',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const RegistrationPage()),
+            ),
+          ),
+          const SizedBox(height: 12),
+          _ExampleCard(
+            title: 'Custom Error Types',
+            description: 'Using sealed classes for i18n-ready errors',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const CustomErrorsPage()),
+            ),
+          ),
+          const SizedBox(height: 12),
+          _ExampleCard(
+            title: 'Real-time Validation',
+            description: 'Validation with caching for performance',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const RealTimeValidationPage()),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-// Email errors
-class EmailRequired extends FormError {
-  const EmailRequired();
-}
+class _ExampleCard extends StatelessWidget {
+  final String title;
+  final String description;
+  final VoidCallback onTap;
 
-class EmailInvalid extends FormError {
-  const EmailInvalid();
-}
-
-class EmailTooLong extends FormError {
-  final int maxLength;
-  const EmailTooLong(this.maxLength);
-}
-
-// Password errors
-class PasswordRequired extends FormError {
-  const PasswordRequired();
-}
-
-class PasswordTooShort extends FormError {
-  final int minLength;
-  const PasswordTooShort(this.minLength);
-}
-
-class PasswordMissingUppercase extends FormError {
-  const PasswordMissingUppercase();
-}
-
-class PasswordMissingDigit extends FormError {
-  const PasswordMissingDigit();
-}
-
-// Confirm password errors
-class ConfirmPasswordRequired extends FormError {
-  const ConfirmPasswordRequired();
-}
-
-class PasswordsMismatch extends FormError {
-  const PasswordsMismatch();
-}
-
-// Age errors
-class AgeRequired extends FormError {
-  const AgeRequired();
-}
-
-class AgeInvalidFormat extends FormError {
-  const AgeInvalidFormat();
-}
-
-class AgeOutOfRange extends FormError {
-  final int min;
-  final int max;
-  const AgeOutOfRange(this.min, this.max);
-}
-
-// ============================================================================
-// Error Formatter (i18n-ready)
-// ============================================================================
-
-/// Formats errors to user-friendly strings.
-/// In a real app, this would use localization.
-String formatFormError(FormError error) => switch (error) {
-      EmailRequired() => 'Email is required',
-      EmailInvalid() => 'Please enter a valid email address',
-      EmailTooLong(:final maxLength) =>
-        'Email must be at most $maxLength characters',
-      PasswordRequired() => 'Password is required',
-      PasswordTooShort(:final minLength) =>
-        'Password must be at least $minLength characters',
-      PasswordMissingUppercase() =>
-        'Password must contain at least one uppercase letter',
-      PasswordMissingDigit() => 'Password must contain at least one digit',
-      ConfirmPasswordRequired() => 'Please confirm your password',
-      PasswordsMismatch() => 'Passwords do not match',
-      AgeRequired() => 'Age is required',
-      AgeInvalidFormat() => 'Please enter a valid number',
-      AgeOutOfRange(:final min, :final max) =>
-        'Age must be between $min and $max',
-    };
-
-// ============================================================================
-// Form Model (for FormValidator)
-// ============================================================================
-
-/// Represents the registration form data.
-class RegistrationFormData {
-  final String email;
-  final String password;
-  final String confirmPassword;
-  final String age;
-
-  const RegistrationFormData({
-    required this.email,
-    required this.password,
-    required this.confirmPassword,
-    required this.age,
+  const _ExampleCard({
+    required this.title,
+    required this.description,
+    required this.onTap,
   });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: ListTile(
+        title: Text(title),
+        subtitle: Text(description),
+        trailing: const Icon(Icons.arrow_forward_ios),
+        onTap: onTap,
+      ),
+    );
+  }
 }
 
 // ============================================================================
-// Registration Page
+// Example 1: Simple Login Form
+// ============================================================================
+
+class SimpleLoginPage extends StatefulWidget {
+  const SimpleLoginPage({super.key});
+
+  @override
+  State<SimpleLoginPage> createState() => _SimpleLoginPageState();
+}
+
+class _SimpleLoginPageState extends State<SimpleLoginPage> {
+  final _formKey = GlobalKey<FormState>();
+
+  // Define validators as static for reuse
+  static final _emailValidator = Validate.all<String, String>([
+    StringRules.required(error: 'Email is required'),
+    StringRules.email(error: 'Please enter a valid email'),
+  ]);
+
+  static final _passwordValidator = Validate.all<String, String>([
+    StringRules.required(error: 'Password is required'),
+    StringRules.minLength(6, error: 'Password must be at least 6 characters'),
+  ]);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Simple Login')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextFormField(
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                  prefixIcon: Icon(Icons.email),
+                ),
+                keyboardType: TextInputType.emailAddress,
+                validator: _emailValidator.toFieldValidator(),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                decoration: const InputDecoration(
+                  labelText: 'Password',
+                  prefixIcon: Icon(Icons.lock),
+                ),
+                obscureText: true,
+                validator: _passwordValidator.toFieldValidator(),
+              ),
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: _submit,
+                child: const Text('Login'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _submit() {
+    if (_formKey.currentState!.validate()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Login successful!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    }
+  }
+}
+
+// ============================================================================
+// Example 2: Registration Form with Password Confirmation
 // ============================================================================
 
 class RegistrationPage extends StatefulWidget {
@@ -150,307 +199,370 @@ class RegistrationPage extends StatefulWidget {
 
 class _RegistrationPageState extends State<RegistrationPage> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
-  final _ageController = TextEditingController();
 
-  bool _obscurePassword = true;
-  bool _obscureConfirmPassword = true;
-
-  // ============================================================================
-  // Individual Field Validators (for TextFormField.validator)
-  // ============================================================================
-
-  final _emailValidator = Validate.all<String, FormError>([
-    StringRules.required(error: const EmailRequired()),
-    StringRules.email(error: const EmailInvalid()),
-    StringRules.maxLength(100, error: const EmailTooLong(100)),
+  // Validators
+  static final _usernameValidator = Validate.all<String, String>([
+    StringRules.required(error: 'Username is required'),
+    StringRules.minLength(3, error: 'Username must be at least 3 characters'),
+    StringRules.maxLength(20, error: 'Username must be at most 20 characters'),
+    StringRules.alphanumeric(
+        error: 'Username can only contain letters and numbers'),
   ]);
 
-  final _passwordValidator = Validate.all<String, FormError>([
-    StringRules.required(error: const PasswordRequired()),
-    StringRules.minLength(8, error: const PasswordTooShort(8)),
-    StringRules.hasUppercase(error: const PasswordMissingUppercase()),
-    StringRules.hasDigit(error: const PasswordMissingDigit()),
+  static final _emailValidator = Validate.all<String, String>([
+    StringRules.required(error: 'Email is required'),
+    StringRules.email(error: 'Please enter a valid email'),
   ]);
 
-  final _confirmPasswordValidator = Validate.all<String, FormError>([
-    StringRules.required(error: const ConfirmPasswordRequired()),
+  // Use allCollect to show all password requirements
+  static final _passwordValidator = Validate.allCollect<String, String>([
+    StringRules.required(error: 'Password is required'),
+    StringRules.minLength(8, error: 'At least 8 characters'),
+    StringRules.hasUppercase(error: 'At least one uppercase letter'),
+    StringRules.hasLowercase(error: 'At least one lowercase letter'),
+    StringRules.hasDigit(error: 'At least one number'),
   ]);
 
-  // ============================================================================
-  // Form-Level Validator (with cross-field validation)
-  // ============================================================================
-
-  late final FormValidator<RegistrationFormData, FormError> _formValidator =
-      FormValidator(
-    fields: {
-      'email': FieldValidator(
-        getValue: (form) => form.email,
-        validators: [_emailValidator],
+  // Dynamic validator that depends on password field
+  Formix<String, String> get _confirmPasswordValidator {
+    return Validate.all<String, String>([
+      StringRules.required(error: 'Please confirm your password'),
+      StringRules.equals(
+        _passwordController.text,
+        error: 'Passwords do not match',
       ),
-      'password': FieldValidator(
-        getValue: (form) => form.password,
-        validators: [_passwordValidator],
-      ),
-      'confirmPassword': FieldValidator(
-        getValue: (form) => form.confirmPassword,
-        validators: [_confirmPasswordValidator],
-      ),
-    },
-    crossFieldValidators: [
-      // Password confirmation must match password
-      CrossFieldRule.mustMatch<RegistrationFormData, String, FormError>(
-        field1Path: 'password',
-        field2Path: 'confirmPassword',
-        getField1: (form) => form.password,
-        getField2: (form) => form.confirmPassword,
-        error: const PasswordsMismatch(),
-      ),
-    ],
-  );
-
-  @override
-  void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
-    _confirmPasswordController.dispose();
-    _ageController.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    if (_formKey.currentState!.validate()) {
-      // Also run form-level validation for cross-field rules
-      final formData = RegistrationFormData(
-        email: _emailController.text,
-        password: _passwordController.text,
-        confirmPassword: _confirmPasswordController.text,
-        age: _ageController.text,
-      );
-
-      final result = _formValidator.validate(formData);
-      if (result.isValid) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Registration successful!'),
-            backgroundColor: Colors.green,
-          ),
-        );
-      } else {
-        // Show cross-field errors
-        final crossFieldErrors = result.errors['confirmPassword'] ?? [];
-        if (crossFieldErrors.isNotEmpty) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(formatFormError(crossFieldErrors.first)),
-              backgroundColor: Colors.red,
-            ),
-          );
-        }
-      }
-    }
-  }
-
-  /// Validates age - demonstrates parsing flow with number rules.
-  String? _validateAge(String? value) {
-    // First validate as string
-    if (value == null || value.isEmpty) {
-      return formatFormError(const AgeRequired());
-    }
-
-    // Try to parse
-    final age = int.tryParse(value);
-    if (age == null) {
-      return formatFormError(const AgeInvalidFormat());
-    }
-
-    // Validate as number
-    final ageValidator = Validate.all<int, FormError>([
-      NumberRules.range(13, 120, error: const AgeOutOfRange(13, 120)),
     ]);
-
-    return ageValidator.toValidator(formatFormError)(age);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Formix Demo'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-      ),
+      appBar: AppBar(title: const Text('Registration')),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(16),
         child: Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Header
-              const Text(
-                'Create Account',
-                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Demonstrating Formix validation with sealed class errors',
-                style: TextStyle(fontSize: 14, color: Colors.grey[600]),
-              ),
-              const SizedBox(height: 32),
-
-              // Email field
               TextFormField(
-                controller: _emailController,
+                decoration: const InputDecoration(
+                  labelText: 'Username',
+                  prefixIcon: Icon(Icons.person),
+                  helperText: '3-20 alphanumeric characters',
+                ),
+                validator: _usernameValidator.toFieldValidator(),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
                 decoration: const InputDecoration(
                   labelText: 'Email',
-                  hintText: 'you@example.com',
-                  prefixIcon: Icon(Icons.email_outlined),
+                  prefixIcon: Icon(Icons.email),
                 ),
                 keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next,
-                validator: _emailValidator.toFieldValidator(
-                  formatter: formatFormError,
-                ),
+                validator: _emailValidator.toFieldValidator(),
               ),
               const SizedBox(height: 16),
-
-              // Password field
               TextFormField(
                 controller: _passwordController,
-                decoration: InputDecoration(
-                  labelText: 'Password',
-                  hintText: 'At least 8 characters',
-                  prefixIcon: const Icon(Icons.lock_outlined),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscurePassword
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        _obscurePassword = !_obscurePassword;
-                      });
-                    },
-                  ),
-                ),
-                obscureText: _obscurePassword,
-                textInputAction: TextInputAction.next,
-                validator: _passwordValidator.toFieldValidator(
-                  formatter: formatFormError,
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // Confirm Password field
-              TextFormField(
-                controller: _confirmPasswordController,
-                decoration: InputDecoration(
-                  labelText: 'Confirm Password',
-                  hintText: 'Re-enter your password',
-                  prefixIcon: const Icon(Icons.lock_outlined),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscureConfirmPassword
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        _obscureConfirmPassword = !_obscureConfirmPassword;
-                      });
-                    },
-                  ),
-                ),
-                obscureText: _obscureConfirmPassword,
-                textInputAction: TextInputAction.next,
-                validator: (value) {
-                  // Field-level validation
-                  final fieldError = _confirmPasswordValidator.toFieldValidator(
-                    formatter: formatFormError,
-                  )(value);
-                  if (fieldError != null) return fieldError;
-
-                  // Cross-field validation (passwords must match)
-                  if (value != _passwordController.text) {
-                    return formatFormError(const PasswordsMismatch());
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 16),
-
-              // Age field
-              TextFormField(
-                controller: _ageController,
                 decoration: const InputDecoration(
-                  labelText: 'Age',
-                  hintText: '18',
-                  prefixIcon: Icon(Icons.cake_outlined),
+                  labelText: 'Password',
+                  prefixIcon: Icon(Icons.lock),
+                  helperText: '8+ chars, uppercase, lowercase, number',
                 ),
-                keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.done,
-                validator: _validateAge,
+                obscureText: true,
+                validator: _passwordValidator.toFieldValidator(),
               ),
-              const SizedBox(height: 32),
-
-              // Submit button
+              const SizedBox(height: 16),
+              TextFormField(
+                decoration: const InputDecoration(
+                  labelText: 'Confirm Password',
+                  prefixIcon: Icon(Icons.lock_outline),
+                ),
+                obscureText: true,
+                validator: _confirmPasswordValidator.toFieldValidator(),
+              ),
+              const SizedBox(height: 24),
               FilledButton(
                 onPressed: _submit,
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                child: const Text('Register'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _submit() {
+    if (_formKey.currentState!.validate()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Registration successful!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    super.dispose();
+  }
+}
+
+// ============================================================================
+// Example 3: Custom Error Types (i18n-ready pattern)
+// ============================================================================
+
+// Define error types as sealed classes
+sealed class EmailError {
+  const EmailError();
+}
+
+class EmailRequired extends EmailError {
+  const EmailRequired();
+}
+
+class EmailInvalidFormat extends EmailError {
+  const EmailInvalidFormat();
+}
+
+class EmailTooLong extends EmailError {
+  final int maxLength;
+  const EmailTooLong(this.maxLength);
+}
+
+// Error formatter (easy to localize)
+String formatEmailError(EmailError error) {
+  return switch (error) {
+    EmailRequired() => 'Email address is required',
+    EmailInvalidFormat() => 'Please enter a valid email address',
+    EmailTooLong(:final maxLength) =>
+      'Email must be $maxLength characters or less',
+  };
+}
+
+class CustomErrorsPage extends StatefulWidget {
+  const CustomErrorsPage({super.key});
+
+  @override
+  State<CustomErrorsPage> createState() => _CustomErrorsPageState();
+}
+
+class _CustomErrorsPageState extends State<CustomErrorsPage> {
+  final _formKey = GlobalKey<FormState>();
+
+  // Validator with custom error types
+  static final _emailValidator = Validate.all<String, EmailError>([
+    StringRules.required(error: const EmailRequired()),
+    StringRules.email(error: const EmailInvalidFormat()),
+    StringRules.maxLength(255, error: const EmailTooLong(255)),
+  ]);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Custom Error Types')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'This example demonstrates using sealed classes for errors, '
+                'which is perfect for internationalization (i18n).',
+                style: TextStyle(color: Colors.grey),
+              ),
+              const SizedBox(height: 24),
+              TextFormField(
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                  prefixIcon: Icon(Icons.email),
                 ),
-                child: const Text(
-                  'Create Account',
-                  style: TextStyle(fontSize: 16),
+                keyboardType: TextInputType.emailAddress,
+                // Use formatter to convert error types to strings
+                validator: _emailValidator.toFieldValidator(
+                  formatter: formatEmailError,
                 ),
               ),
               const SizedBox(height: 24),
-
-              // Info card
-              Card(
+              FilledButton(
+                onPressed: _submit,
+                child: const Text('Submit'),
+              ),
+              const SizedBox(height: 24),
+              const Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.info_outline,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                          const SizedBox(width: 8),
-                          const Text(
-                            'Validation Features',
-                            style: TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                        ],
+                      Text(
+                        'How it works:',
+                        style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: 8),
+                      Text('1. Define error types as sealed classes'),
+                      Text('2. Errors can carry data (like maxLength)'),
+                      Text('3. Format errors to strings for display'),
+                      Text('4. Easy to swap formatters for different locales'),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _submit() {
+    if (_formKey.currentState!.validate()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Valid!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    }
+  }
+}
+
+// ============================================================================
+// Example 4: Real-time Validation with Caching
+// ============================================================================
+
+class RealTimeValidationPage extends StatefulWidget {
+  const RealTimeValidationPage({super.key});
+
+  @override
+  State<RealTimeValidationPage> createState() => _RealTimeValidationPageState();
+}
+
+class _RealTimeValidationPageState extends State<RealTimeValidationPage> {
+  final _formKey = GlobalKey<FormState>();
+  int _validationCount = 0;
+
+  // Use .cached() for single-value caching (perfect for form fields)
+  // This avoids redundant validation when the same value is validated multiple times
+  late final _emailValidator = Validate.all<String, String>([
+    StringRules.required(error: 'Email is required'),
+    StringRules.email(error: 'Invalid email format'),
+  ]).cached();
+
+  // Use .lruCached() for multi-value caching (perfect for search/autocomplete)
+  // This caches recent values, so backspace operations hit the cache
+  late final _searchValidator = Validate.all<String, String>([
+    StringRules.minLength(2, error: 'At least 2 characters'),
+    StringRules.maxLength(50, error: 'Too long'),
+  ]).lruCached(maxSize: 20);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Real-time Validation')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Card(
+                color: Theme.of(context).colorScheme.primaryContainer,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
                       const Text(
-                        '• Email: required, valid format, max 100 chars',
+                        'Validation calls (without caching this would be higher):',
+                        textAlign: TextAlign.center,
                       ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        '• Password: required, min 8 chars, uppercase, digit',
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        '• Confirm Password: must match password (cross-field)',
-                      ),
-                      const SizedBox(height: 4),
-                      const Text('• Age: required, valid number, 13-120 range'),
                       const SizedBox(height: 8),
                       Text(
-                        'Using sealed class errors for i18n-ready validation',
-                        style: TextStyle(
-                          fontStyle: FontStyle.italic,
-                          color: Colors.grey[600],
-                        ),
+                        '$_validationCount',
+                        style: Theme.of(context).textTheme.headlineLarge,
                       ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              const Text(
+                'Single-value cache (.cached())',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const Text(
+                'Same value validated multiple times? Returns cached result instantly.',
+                style: TextStyle(color: Colors.grey, fontSize: 12),
+              ),
+              const SizedBox(height: 8),
+              TextFormField(
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                  prefixIcon: Icon(Icons.email),
+                ),
+                keyboardType: TextInputType.emailAddress,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                validator: (value) {
+                  setState(() => _validationCount++);
+                  return _emailValidator.toFieldValidator()(value);
+                },
+              ),
+              const SizedBox(height: 24),
+              const Text(
+                'LRU cache (.lruCached())',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const Text(
+                'Type "hello", then backspace. Cache hits on backspace!',
+                style: TextStyle(color: Colors.grey, fontSize: 12),
+              ),
+              const SizedBox(height: 8),
+              TextFormField(
+                decoration: const InputDecoration(
+                  labelText: 'Search',
+                  prefixIcon: Icon(Icons.search),
+                ),
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                validator: (value) {
+                  setState(() => _validationCount++);
+                  return _searchValidator.toFieldValidator()(value);
+                },
+              ),
+              const SizedBox(height: 24),
+              OutlinedButton(
+                onPressed: () {
+                  setState(() {
+                    _validationCount = 0;
+                    _emailValidator.invalidate();
+                    _searchValidator.clear();
+                  });
+                },
+                child: const Text('Reset Counter & Cache'),
+              ),
+              const SizedBox(height: 24),
+              const Card(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Why caching matters:',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      SizedBox(height: 8),
+                      Text('• Expensive regex validation'),
+                      Text('• Multiple rebuilds with same value'),
+                      Text('• User backspacing (LRU cache shines here)'),
+                      Text('• Autocomplete with recent searches'),
                     ],
                   ),
                 ),

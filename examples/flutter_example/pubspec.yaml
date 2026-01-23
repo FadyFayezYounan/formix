@@ -13,8 +13,6 @@ dependencies:
     path: ../../packages/formix_flutter
   formix_validators:
     path: ../../packages/formix_validators
-  formix_form:
-    path: ../../packages/formix_form
 
 dev_dependencies:
   flutter_test:
