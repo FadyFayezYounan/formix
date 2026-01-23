@@ -1,8 +1,11 @@
 import 'formix.dart';
 import 'composite/all_of.dart';
 import 'composite/any_of.dart';
+import 'composite/cache_strategy.dart';
+import 'composite/cached.dart';
 import 'composite/chain.dart';
 import 'composite/conditional.dart';
+import 'composite/lazy.dart';
 import 'composite/optional.dart';
 import 'composite/transform.dart';
 
@@ -85,6 +88,64 @@ extension FormixExtensions<T, E> on Formix<T, E> {
     void Function(List<E> errors)? onInvalid,
   }) =>
       Tap(validator: this, onValid: onValid, onInvalid: onInvalid);
+
+  /// Wraps this validator with caching to avoid redundant validations.
+  ///
+  /// By default, uses an LRU cache with [maxSize] entries.
+  /// Alternatively, provide a [ttl] for time-based expiration,
+  /// or a custom [strategy].
+  ///
+  /// ```dart
+  /// // LRU cache (default)
+  /// final cached = emailRule.cached();
+  ///
+  /// // TTL cache (5 minute expiration)
+  /// final cached = emailRule.cached(ttl: Duration(minutes: 5));
+  ///
+  /// // Custom strategy
+  /// final cached = emailRule.cached(
+  ///   strategy: ManualCacheStrategy(),
+  /// );
+  /// ```
+  ///
+  /// **Note**: Returns a [Cached] instance with mutable state.
+  Cached<T, E> cached({
+    CacheStrategy<T, E>? strategy,
+    int maxSize = 100,
+    Duration? ttl,
+  }) =>
+      Cached(
+        validator: this,
+        strategy: strategy ??
+            (ttl != null
+                ? TtlCacheStrategy(ttl: ttl)
+                : LruCacheStrategy(maxSize: maxSize)),
+      );
+
+  /// Wraps this validator with lazy evaluation.
+  ///
+  /// Skips validation if the value hasn't changed since the last call.
+  /// Useful for form fields that validate on every rebuild.
+  ///
+  /// ```dart
+  /// final lazy = emailRule.lazy();
+  ///
+  /// lazy.validate('test'); // Runs validation
+  /// lazy.validate('test'); // Returns cached result
+  /// lazy.validate('new');  // Runs validation (value changed)
+  /// ```
+  ///
+  /// For complex types, provide a custom [equals] function:
+  ///
+  /// ```dart
+  /// final lazy = userRule.lazy(
+  ///   equals: (a, b) => a.id == b.id,
+  /// );
+  /// ```
+  ///
+  /// **Note**: Returns a [Lazy] instance with mutable state.
+  Lazy<T, E> lazy({bool Function(T a, T b)? equals}) =>
+      Lazy(validator: this, equals: equals);
 }
 
 /// Static factory class for creating validators.
@@ -190,6 +251,41 @@ abstract final class Validate {
     required Formix<TOut, E> then,
   }) =>
       Transform(transform: transform, onNull: onNull, then: then);
+
+  /// Creates a cached validator wrapper.
+  ///
+  /// ```dart
+  /// final cached = Validate.cached<String, String>(
+  ///   validator: emailRule,
+  ///   strategy: LruCacheStrategy(maxSize: 50),
+  /// );
+  /// ```
+  static Cached<T, E> cached<T, E>({
+    required Formix<T, E> validator,
+    CacheStrategy<T, E>? strategy,
+    int maxSize = 100,
+    Duration? ttl,
+  }) =>
+      Cached(
+        validator: validator,
+        strategy: strategy ??
+            (ttl != null
+                ? TtlCacheStrategy(ttl: ttl)
+                : LruCacheStrategy(maxSize: maxSize)),
+      );
+
+  /// Creates a lazy validator wrapper.
+  ///
+  /// ```dart
+  /// final lazy = Validate.lazy<String, String>(
+  ///   validator: emailRule,
+  /// );
+  /// ```
+  static Lazy<T, E> lazy<T, E>({
+    required Formix<T, E> validator,
+    bool Function(T a, T b)? equals,
+  }) =>
+      Lazy(validator: validator, equals: equals);
 }
 
 // Default empty check for common types
