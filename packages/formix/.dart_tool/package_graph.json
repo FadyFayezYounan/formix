@@ -1,10 +1,10 @@
 {
   "roots": [
-    "formix"
+    "formix_all"
   ],
   "packages": [
     {
-      "name": "formix",
+      "name": "formix_all",
       "version": "0.1.0",
       "dependencies": [
         "flutter",

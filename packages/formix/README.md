@@ -1,6 +1,6 @@
-# Formix
+# Formix All
 
-[![pub package](https://img.shields.io/pub/v/formix.svg)](https://pub.dev/packages/formix)
+[![pub package](https://img.shields.io/pub/v/formix_all.svg)](https://pub.dev/packages/formix_all)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
 **The complete validation ecosystem for Dart & Flutter.** One import gives you everything you need for type-safe, composable, and testable form validation.
@@ -20,7 +20,7 @@ This umbrella package re-exports all Formix packages:
 
 ```yaml
 dependencies:
-  formix: ^0.1.0
+  formix_all: ^0.1.0
 ```
 
 ```bash
@@ -30,7 +30,7 @@ flutter pub get
 ## Quick Start
 
 ```dart
-import 'package:formix/formix.dart';
+import 'package:formix_all/formix_all.dart';
 
 // Define validators
 final emailValidator = Validate.all<String, String>([

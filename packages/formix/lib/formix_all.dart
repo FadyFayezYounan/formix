@@ -1,4 +1,4 @@
-library formix;
+library formix_all;
 
 export 'package:formix_core/formix_core.dart';
 export 'package:formix_validators/formix_validators.dart';

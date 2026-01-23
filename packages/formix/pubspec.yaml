@@ -1,4 +1,4 @@
-name: formix
+name: formix_all
 description: Complete validation ecosystem for Dart & Flutter. Includes core engine, built-in validators, Flutter integration, and testing utilities.
 version: 0.1.0
 homepage: https://github.com/FadyFayezYounan/formix

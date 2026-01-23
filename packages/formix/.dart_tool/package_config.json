@@ -338,7 +338,7 @@
       "languageVersion": "3.4"
     },
     {
-      "name": "formix",
+      "name": "formix_all",
       "rootUri": "../",
       "packageUri": "lib/",
       "languageVersion": "3.0"

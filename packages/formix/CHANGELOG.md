@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Initial release of `formix` umbrella package
+- Initial release of `formix_all` umbrella package
 - Re-exports the following packages:
   - `formix_core` - Core validation engine
   - `formix_validators` - Built-in validation rules
