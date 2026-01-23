@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:formix_flutter/formix_flutter.dart';
-import 'package:formix_string/formix_string.dart';
-import 'package:formix_number/formix_number.dart';
+import 'package:formix_validators/formix_validators.dart';
+import 'package:formix_form/formix_form.dart';
 
 void main() {
   runApp(const FormixExampleApp());
@@ -69,6 +69,15 @@ class PasswordMissingDigit extends FormError {
   const PasswordMissingDigit();
 }
 
+// Confirm password errors
+class ConfirmPasswordRequired extends FormError {
+  const ConfirmPasswordRequired();
+}
+
+class PasswordsMismatch extends FormError {
+  const PasswordsMismatch();
+}
+
 // Age errors
 class AgeRequired extends FormError {
   const AgeRequired();
@@ -91,20 +100,42 @@ class AgeOutOfRange extends FormError {
 /// Formats errors to user-friendly strings.
 /// In a real app, this would use localization.
 String formatFormError(FormError error) => switch (error) {
-  EmailRequired() => 'Email is required',
-  EmailInvalid() => 'Please enter a valid email address',
-  EmailTooLong(:final maxLength) =>
-    'Email must be at most $maxLength characters',
-  PasswordRequired() => 'Password is required',
-  PasswordTooShort(:final minLength) =>
-    'Password must be at least $minLength characters',
-  PasswordMissingUppercase() =>
-    'Password must contain at least one uppercase letter',
-  PasswordMissingDigit() => 'Password must contain at least one digit',
-  AgeRequired() => 'Age is required',
-  AgeInvalidFormat() => 'Please enter a valid number',
-  AgeOutOfRange(:final min, :final max) => 'Age must be between $min and $max',
-};
+      EmailRequired() => 'Email is required',
+      EmailInvalid() => 'Please enter a valid email address',
+      EmailTooLong(:final maxLength) =>
+        'Email must be at most $maxLength characters',
+      PasswordRequired() => 'Password is required',
+      PasswordTooShort(:final minLength) =>
+        'Password must be at least $minLength characters',
+      PasswordMissingUppercase() =>
+        'Password must contain at least one uppercase letter',
+      PasswordMissingDigit() => 'Password must contain at least one digit',
+      ConfirmPasswordRequired() => 'Please confirm your password',
+      PasswordsMismatch() => 'Passwords do not match',
+      AgeRequired() => 'Age is required',
+      AgeInvalidFormat() => 'Please enter a valid number',
+      AgeOutOfRange(:final min, :final max) =>
+        'Age must be between $min and $max',
+    };
+
+// ============================================================================
+// Form Model (for FormValidator)
+// ============================================================================
+
+/// Represents the registration form data.
+class RegistrationFormData {
+  final String email;
+  final String password;
+  final String confirmPassword;
+  final String age;
+
+  const RegistrationFormData({
+    required this.email,
+    required this.password,
+    required this.confirmPassword,
+    required this.age,
+  });
+}
 
 // ============================================================================
 // Registration Page
@@ -121,12 +152,14 @@ class _RegistrationPageState extends State<RegistrationPage> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
   final _ageController = TextEditingController();
 
   bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
 
   // ============================================================================
-  // Validators using sealed class errors
+  // Individual Field Validators (for TextFormField.validator)
   // ============================================================================
 
   final _emailValidator = Validate.all<String, FormError>([
@@ -142,22 +175,81 @@ class _RegistrationPageState extends State<RegistrationPage> {
     StringRules.hasDigit(error: const PasswordMissingDigit()),
   ]);
 
+  final _confirmPasswordValidator = Validate.all<String, FormError>([
+    StringRules.required(error: const ConfirmPasswordRequired()),
+  ]);
+
+  // ============================================================================
+  // Form-Level Validator (with cross-field validation)
+  // ============================================================================
+
+  late final FormValidator<RegistrationFormData, FormError> _formValidator =
+      FormValidator(
+    fields: {
+      'email': FieldValidator(
+        getValue: (form) => form.email,
+        validators: [_emailValidator],
+      ),
+      'password': FieldValidator(
+        getValue: (form) => form.password,
+        validators: [_passwordValidator],
+      ),
+      'confirmPassword': FieldValidator(
+        getValue: (form) => form.confirmPassword,
+        validators: [_confirmPasswordValidator],
+      ),
+    },
+    crossFieldValidators: [
+      // Password confirmation must match password
+      CrossFieldRule.mustMatch<RegistrationFormData, String, FormError>(
+        field1Path: 'password',
+        field2Path: 'confirmPassword',
+        getField1: (form) => form.password,
+        getField2: (form) => form.confirmPassword,
+        error: const PasswordsMismatch(),
+      ),
+    ],
+  );
+
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _confirmPasswordController.dispose();
     _ageController.dispose();
     super.dispose();
   }
 
   void _submit() {
     if (_formKey.currentState!.validate()) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Form is valid! 🎉'),
-          backgroundColor: Colors.green,
-        ),
+      // Also run form-level validation for cross-field rules
+      final formData = RegistrationFormData(
+        email: _emailController.text,
+        password: _passwordController.text,
+        confirmPassword: _confirmPasswordController.text,
+        age: _ageController.text,
       );
+
+      final result = _formValidator.validate(formData);
+      if (result.isValid) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Registration successful!'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      } else {
+        // Show cross-field errors
+        final crossFieldErrors = result.errors['confirmPassword'] ?? [];
+        if (crossFieldErrors.isNotEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(formatFormError(crossFieldErrors.first)),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
     }
   }
 
@@ -252,6 +344,44 @@ class _RegistrationPageState extends State<RegistrationPage> {
               ),
               const SizedBox(height: 16),
 
+              // Confirm Password field
+              TextFormField(
+                controller: _confirmPasswordController,
+                decoration: InputDecoration(
+                  labelText: 'Confirm Password',
+                  hintText: 'Re-enter your password',
+                  prefixIcon: const Icon(Icons.lock_outlined),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _obscureConfirmPassword
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _obscureConfirmPassword = !_obscureConfirmPassword;
+                      });
+                    },
+                  ),
+                ),
+                obscureText: _obscureConfirmPassword,
+                textInputAction: TextInputAction.next,
+                validator: (value) {
+                  // Field-level validation
+                  final fieldError = _confirmPasswordValidator.toFieldValidator(
+                    formatter: formatFormError,
+                  )(value);
+                  if (fieldError != null) return fieldError;
+
+                  // Cross-field validation (passwords must match)
+                  if (value != _passwordController.text) {
+                    return formatFormError(const PasswordsMismatch());
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+
               // Age field
               TextFormField(
                 controller: _ageController,
@@ -306,6 +436,10 @@ class _RegistrationPageState extends State<RegistrationPage> {
                       const SizedBox(height: 4),
                       const Text(
                         '• Password: required, min 8 chars, uppercase, digit',
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        '• Confirm Password: must match password (cross-field)',
                       ),
                       const SizedBox(height: 4),
                       const Text('• Age: required, valid number, 13-120 range'),

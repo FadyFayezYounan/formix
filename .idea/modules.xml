@@ -3,10 +3,15 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/examples/flutter_example/melos_flutter_example.iml" filepath="$PROJECT_DIR$/examples/flutter_example/melos_flutter_example.iml" />
+      <module fileurl="file://$PROJECT_DIR$/packages/formix_async/melos_formix_async.iml" filepath="$PROJECT_DIR$/packages/formix_async/melos_formix_async.iml" />
       <module fileurl="file://$PROJECT_DIR$/packages/formix_core/melos_formix_core.iml" filepath="$PROJECT_DIR$/packages/formix_core/melos_formix_core.iml" />
       <module fileurl="file://$PROJECT_DIR$/packages/formix_flutter/melos_formix_flutter.iml" filepath="$PROJECT_DIR$/packages/formix_flutter/melos_formix_flutter.iml" />
+      <module fileurl="file://$PROJECT_DIR$/packages/formix_form/melos_formix_form.iml" filepath="$PROJECT_DIR$/packages/formix_form/melos_formix_form.iml" />
+      <module fileurl="file://$PROJECT_DIR$/packages/formix_localization/melos_formix_localization.iml" filepath="$PROJECT_DIR$/packages/formix_localization/melos_formix_localization.iml" />
       <module fileurl="file://$PROJECT_DIR$/packages/formix_number/melos_formix_number.iml" filepath="$PROJECT_DIR$/packages/formix_number/melos_formix_number.iml" />
       <module fileurl="file://$PROJECT_DIR$/packages/formix_string/melos_formix_string.iml" filepath="$PROJECT_DIR$/packages/formix_string/melos_formix_string.iml" />
+      <module fileurl="file://$PROJECT_DIR$/packages/formix_test/melos_formix_test.iml" filepath="$PROJECT_DIR$/packages/formix_test/melos_formix_test.iml" />
+      <module fileurl="file://$PROJECT_DIR$/packages/formix_validators/melos_formix_validators.iml" filepath="$PROJECT_DIR$/packages/formix_validators/melos_formix_validators.iml" />
       <module fileurl="file://$PROJECT_DIR$/melos_formix.iml" filepath="$PROJECT_DIR$/melos_formix.iml" />
     </modules>
   </component>

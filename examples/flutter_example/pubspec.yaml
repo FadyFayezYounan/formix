@@ -11,10 +11,10 @@ dependencies:
     sdk: flutter
   formix_flutter:
     path: ../../packages/formix_flutter
-  formix_string:
-    path: ../../packages/formix_string
-  formix_number:
-    path: ../../packages/formix_number
+  formix_validators:
+    path: ../../packages/formix_validators
+  formix_form:
+    path: ../../packages/formix_form
 
 dev_dependencies:
   flutter_test:

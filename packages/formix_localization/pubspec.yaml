@@ -1,0 +1,15 @@
+name: formix_localization
+description: Internationalization (i18n) support for the Formix ecosystem. Includes error message providers and built-in translations.
+version: 0.1.0
+repository: https://github.com/formix/formix/tree/main/packages/formix_localization
+
+environment:
+  sdk: ^3.0.0
+
+dependencies:
+  formix_core:
+    path: ../formix_core
+
+dev_dependencies:
+  test: ^1.24.0
+  lints: ^4.0.0

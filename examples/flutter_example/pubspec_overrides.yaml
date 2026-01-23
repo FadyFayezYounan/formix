@@ -1,10 +1,10 @@
-# melos_managed_dependency_overrides: formix_core,formix_flutter,formix_number,formix_string
+# melos_managed_dependency_overrides: formix_core,formix_flutter,formix_validators,formix_form
 dependency_overrides:
   formix_core:
     path: ../../packages/formix_core
   formix_flutter:
     path: ../../packages/formix_flutter
-  formix_number:
-    path: ../../packages/formix_number
-  formix_string:
-    path: ../../packages/formix_string
+  formix_validators:
+    path: ../../packages/formix_validators
+  formix_form:
+    path: ../../packages/formix_form
