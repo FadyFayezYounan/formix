@@ -40,4 +40,5 @@ export 'src/composite/conditional.dart';
 export 'src/composite/lazy.dart';
 export 'src/composite/optional.dart';
 export 'src/composite/transform.dart';
+export 'src/error_message_formatter.dart';
 export 'src/extensions.dart';

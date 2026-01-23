@@ -8,6 +8,7 @@ import 'composite/conditional.dart';
 import 'composite/lazy.dart';
 import 'composite/optional.dart';
 import 'composite/transform.dart';
+import 'error_message_formatter.dart';
 
 /// Extension methods for [Formix] that provide ergonomic composition.
 extension FormixExtensions<T, E> on Formix<T, E> {
@@ -64,6 +65,19 @@ extension FormixExtensions<T, E> on Formix<T, E> {
   /// ```
   Formix<T, E2> mapError<E2>(E2 Function(E error) mapper) =>
       MapError(validator: this, mapper: mapper);
+
+  /// Maps errors to user-facing messages using [formatter].
+  ///
+  /// This is a convenience wrapper around [mapError] for structured
+  /// formatter classes.
+  ///
+  /// ```dart
+  /// final validator = authRule.withMessageFormatter(const AuthErrorFormatter());
+  /// final result = validator.validate('');
+  /// // result.errorOrNull == 'Email is required'
+  /// ```
+  Formix<T, String> withMessageFormatter(ErrorMessageFormatter<E> formatter) =>
+      mapError(formatter.format);
 
   /// Recovers from validation errors with a default value.
   ///
