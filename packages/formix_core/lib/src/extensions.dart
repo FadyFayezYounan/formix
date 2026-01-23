@@ -1,13 +1,11 @@
 import 'formix.dart';
 import 'composite/all_of.dart';
 import 'composite/any_of.dart';
-import 'composite/cache_strategy.dart';
-import 'composite/cached.dart';
 import 'composite/chain.dart';
 import 'composite/conditional.dart';
-import 'composite/lazy.dart';
 import 'composite/optional.dart';
 import 'composite/transform.dart';
+import 'caching/caching.dart';
 import 'error_message_formatter.dart';
 
 /// Extension methods for [Formix] that provide ergonomic composition.
@@ -103,63 +101,57 @@ extension FormixExtensions<T, E> on Formix<T, E> {
   }) =>
       Tap(validator: this, onValid: onValid, onInvalid: onInvalid);
 
-  /// Wraps this validator with caching to avoid redundant validations.
+  /// Wraps this validator with single-value caching.
   ///
-  /// By default, uses an LRU cache with [maxSize] entries.
-  /// Alternatively, provide a [ttl] for time-based expiration,
-  /// or a custom [strategy].
+  /// Returns the cached result if the input value hasn't changed,
+  /// avoiding redundant validation computations.
   ///
   /// ```dart
-  /// // LRU cache (default)
   /// final cached = emailRule.cached();
   ///
-  /// // TTL cache (5 minute expiration)
-  /// final cached = emailRule.cached(ttl: Duration(minutes: 5));
-  ///
-  /// // Custom strategy
-  /// final cached = emailRule.cached(
-  ///   strategy: ManualCacheStrategy(),
-  /// );
+  /// cached.validate('test@example.com'); // Computed
+  /// cached.validate('test@example.com'); // Cached!
+  /// cached.validate('other@example.com'); // Computed
   /// ```
   ///
-  /// **Note**: Returns a [Cached] instance with mutable state.
-  Cached<T, E> cached({
-    CacheStrategy<T, E>? strategy,
-    int maxSize = 100,
-    Duration? ttl,
-  }) =>
-      Cached(
-        validator: this,
-        strategy: strategy ??
-            (ttl != null
-                ? TtlCacheStrategy(ttl: ttl)
-                : LruCacheStrategy(maxSize: maxSize)),
-      );
-
-  /// Wraps this validator with lazy evaluation.
+  /// This is ideal for form fields that validate on every keystroke.
   ///
-  /// Skips validation if the value hasn't changed since the last call.
-  /// Useful for form fields that validate on every rebuild.
+  /// **Note**: Returns a [CachedFormix] instance with mutable state.
+  CachedFormix<T, E> cached() => CachedFormix(this);
+
+  /// Wraps this validator with LRU (Least Recently Used) caching.
+  ///
+  /// Maintains a cache of the most recently validated values.
+  /// When the cache reaches [maxSize], the least recently used entry is evicted.
+  ///
+  /// ```dart
+  /// final cached = emailRule.lruCached(maxSize: 10);
+  ///
+  /// cached.validate('a@example.com'); // Computed, cached
+  /// cached.validate('b@example.com'); // Computed, cached
+  /// cached.validate('a@example.com'); // Cache hit!
+  /// ```
+  ///
+  /// Useful for autocomplete fields or dropdowns with multiple values.
+  ///
+  /// **Note**: Returns a [LruCachedFormix] instance with mutable state.
+  LruCachedFormix<T, E> lruCached({int maxSize = 10}) =>
+      LruCachedFormix(this, maxSize: maxSize);
+
+  /// Creates a lazy validator that defers instantiation until first use.
+  ///
+  /// Note: This wraps the current validator. For deferred construction,
+  /// use `Validate.lazy(() => expensiveValidator())` instead.
   ///
   /// ```dart
   /// final lazy = emailRule.lazy();
   ///
   /// lazy.validate('test'); // Runs validation
-  /// lazy.validate('test'); // Returns cached result
-  /// lazy.validate('new');  // Runs validation (value changed)
+  /// lazy.validate('test'); // Runs validation (no caching)
   /// ```
   ///
-  /// For complex types, provide a custom [equals] function:
-  ///
-  /// ```dart
-  /// final lazy = userRule.lazy(
-  ///   equals: (a, b) => a.id == b.id,
-  /// );
-  /// ```
-  ///
-  /// **Note**: Returns a [Lazy] instance with mutable state.
-  Lazy<T, E> lazy({bool Function(T a, T b)? equals}) =>
-      Lazy(validator: this, equals: equals);
+  /// For caching behavior, use [cached] or [lruCached] instead.
+  LazyFormix<T, E> lazy() => LazyFormix(() => this);
 }
 
 /// Static factory class for creating validators.
@@ -285,40 +277,40 @@ abstract final class Validate {
   }) =>
       Transform(transform: transform, onNull: onNull, then: then);
 
-  /// Creates a cached validator wrapper.
+  /// Creates a single-value cached validator wrapper.
   ///
   /// ```dart
-  /// final cached = Validate.cached<String, String>(
-  ///   validator: emailRule,
-  ///   strategy: LruCacheStrategy(maxSize: 50),
+  /// final cached = Validate.cached<String, String>(emailRule);
+  ///
+  /// cached.validate('test@example.com'); // Computed
+  /// cached.validate('test@example.com'); // Cached!
+  /// ```
+  static CachedFormix<T, E> cached<T, E>(Formix<T, E> validator) =>
+      CachedFormix(validator);
+
+  /// Creates an LRU cached validator wrapper.
+  ///
+  /// ```dart
+  /// final cached = Validate.lruCached<String, String>(
+  ///   emailRule,
+  ///   maxSize: 20,
   /// );
   /// ```
-  static Cached<T, E> cached<T, E>({
-    required Formix<T, E> validator,
-    CacheStrategy<T, E>? strategy,
-    int maxSize = 100,
-    Duration? ttl,
+  static LruCachedFormix<T, E> lruCached<T, E>(
+    Formix<T, E> validator, {
+    int maxSize = 10,
   }) =>
-      Cached(
-        validator: validator,
-        strategy: strategy ??
-            (ttl != null
-                ? TtlCacheStrategy(ttl: ttl)
-                : LruCacheStrategy(maxSize: maxSize)),
-      );
+      LruCachedFormix(validator, maxSize: maxSize);
 
-  /// Creates a lazy validator wrapper.
+  /// Creates a lazy validator that defers instantiation until first use.
   ///
   /// ```dart
   /// final lazy = Validate.lazy<String, String>(
-  ///   validator: emailRule,
+  ///   () => expensiveValidator(),
   /// );
   /// ```
-  static Lazy<T, E> lazy<T, E>({
-    required Formix<T, E> validator,
-    bool Function(T a, T b)? equals,
-  }) =>
-      Lazy(validator: validator, equals: equals);
+  static LazyFormix<T, E> lazy<T, E>(Formix<T, E> Function() factory) =>
+      LazyFormix(factory);
 }
 
 // Default empty check for common types
