@@ -301,6 +301,15 @@ void main() {
       final validator = hasAt.mapError((e) => e.length);
       expect(validator.validate('invalid'), const Invalid<String, int>(14));
     });
+
+    test('withMessageFormatter maps errors to strings', () {
+      final validator = PredicateRule<String, int>(
+        predicate: (v) => v.isNotEmpty,
+        error: 7,
+      ).withMessageFormatter(const _IntFormatter());
+
+      expect(validator.validate('').errorOrNull, 'Error: 7');
+    });
   });
 
   group('FormixFactory', () {
@@ -328,4 +337,11 @@ void main() {
       expect(validator.validate('test@example.com').isValid, isTrue);
     });
   });
+}
+
+class _IntFormatter extends ErrorMessageFormatter<int> {
+  const _IntFormatter();
+
+  @override
+  String format(int error) => 'Error: $error';
 }

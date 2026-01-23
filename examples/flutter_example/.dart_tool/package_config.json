@@ -62,14 +62,14 @@
       "languageVersion": "3.0"
     },
     {
-      "name": "formix_number",
-      "rootUri": "../../../packages/formix_number",
+      "name": "formix_form",
+      "rootUri": "../../../packages/formix_form",
       "packageUri": "lib/",
       "languageVersion": "3.0"
     },
     {
-      "name": "formix_string",
-      "rootUri": "../../../packages/formix_string",
+      "name": "formix_validators",
+      "rootUri": "../../../packages/formix_validators",
       "packageUri": "lib/",
       "languageVersion": "3.0"
     },

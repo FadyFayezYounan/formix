@@ -73,17 +73,17 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
-  formix_number:
+  formix_form:
     dependency: "direct main"
     description:
-      path: "../../packages/formix_number"
+      path: "../../packages/formix_form"
       relative: true
     source: path
     version: "0.1.0"
-  formix_string:
+  formix_validators:
     dependency: "direct main"
     description:
-      path: "../../packages/formix_string"
+      path: "../../packages/formix_validators"
       relative: true
     source: path
     version: "0.1.0"
