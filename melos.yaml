@@ -1,5 +1,5 @@
 name: formix
-repository: https://github.com/formix/formix
+repository: https://github.com/FadyFayezYounan/formix
 
 packages:
   - packages/**

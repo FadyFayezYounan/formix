@@ -1,0 +1,11 @@
+# This file is used by melos for local development.
+# It overrides the pub.dev dependencies with local paths.
+dependency_overrides:
+  formix_core:
+    path: ../formix_core
+  formix_validators:
+    path: ../formix_validators
+  formix_test:
+    path: ../formix_test
+  formix_flutter:
+    path: ../formix_flutter

@@ -1,14 +1,23 @@
 name: formix_validators
-description: Consolidated validation rules for the Formix ecosystem. Includes string, number, date, collections, phone, and file validators.
+description: Built-in validation rules for the Formix ecosystem. Includes validators for strings, numbers, dates, collections, phone numbers, and files.
 version: 0.1.0
-repository: https://github.com/formix/formix/tree/main/packages/formix_validators
+homepage: https://github.com/FadyFayezYounan/formix
+repository: https://github.com/FadyFayezYounan/formix/tree/main/packages/formix_validators
+issue_tracker: https://github.com/FadyFayezYounan/formix/issues
+documentation: https://github.com/FadyFayezYounan/formix/tree/main/packages/formix_validators#readme
+
+topics:
+  - validation
+  - forms
+  - validators
+  - input-validation
+  - form-validation
 
 environment:
   sdk: ^3.0.0
 
 dependencies:
-  formix_core:
-    path: ../formix_core
+  formix_core: ^0.1.0
 
 dev_dependencies:
   test: ^1.24.0

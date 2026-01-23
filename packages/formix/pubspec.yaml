@@ -1,0 +1,26 @@
+name: formix
+description: Complete validation ecosystem for Dart & Flutter. Includes core engine, built-in validators, Flutter integration, and testing utilities.
+version: 0.1.0
+homepage: https://github.com/FadyFayezYounan/formix
+repository: https://github.com/FadyFayezYounan/formix/tree/main/packages/formix
+issue_tracker: https://github.com/FadyFayezYounan/formix/issues
+documentation: https://github.com/FadyFayezYounan/formix#readme
+
+topics:
+  - validation
+  - forms
+  - dart
+  - input-validation
+  - form-validation
+
+environment:
+  sdk: ^3.0.0
+  flutter: ">=3.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  formix_core: ^0.1.0
+  formix_validators: ^0.1.0
+  formix_test: ^0.1.0
+  formix_flutter: ^0.1.0

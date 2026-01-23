@@ -7,7 +7,6 @@
 
 <p align="center">
   <a href="https://pub.dev/packages/formix_core"><img src="https://img.shields.io/pub/v/formix_core.svg" alt="pub package"></a>
-  <a href="https://github.com/FadyFayezYounan/formix/actions"><img src="https://github.com/FadyFayezYounan/formix/workflows/CI/badge.svg" alt="CI"></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
 </p>
 
